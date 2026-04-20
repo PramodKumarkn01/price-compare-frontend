@@ -22,20 +22,20 @@ const PLATFORMS: PlatformConfig[] = [
     logo: "🛒",
     tagline: "flipkart.com",
   },
-  {
-    name: "Blinkit",
-    bg: "bg-gradient-to-br from-yellow-950/60 to-slate-900/80",
-    border: "border-yellow-500/30",
-    logo: "⚡",
-    tagline: "blinkit.com",
-  },
-  {
-    name: "Zepto",
-    bg: "bg-gradient-to-br from-blue-950/60 to-slate-900/80",
-    border: "border-blue-500/30",
-    logo: "🛒",
-    tagline: "zepto.com",
-  },
+  // {
+  //   name: "Blinkit",
+  //   bg: "bg-gradient-to-br from-yellow-950/60 to-slate-900/80",
+  //   border: "border-yellow-500/30",
+  //   logo: "⚡",
+  //   tagline: "blinkit.com",
+  // },
+  // {
+  //   name: "Zepto",
+  //   bg: "bg-gradient-to-br from-blue-950/60 to-slate-900/80",
+  //   border: "border-blue-500/30",
+  //   logo: "🛒",
+  //   tagline: "zepto.com",
+  // },
 ];
 
 /* ---------------- HISTORY TYPE ---------------- */
@@ -49,9 +49,6 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [data, setData] = useState<PriceData | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState(AUTO_REFRESH);
-  const [lastQuery, setLastQuery] = useState("");
 
   const [history, setHistory] = useState<HistoryItem[]>([]);
 
@@ -83,7 +80,6 @@ export default function App() {
     if (!q.trim()) return;
 
     setLoading(true);
-    setError(null);
 
     try {
       const res = await axios.get<PriceData>(`${API_BASE}/compare`, {
@@ -92,13 +88,10 @@ export default function App() {
       });
 
       setData(res.data);
-      setLastQuery(q);
 
       saveHistory(q, res.data);
-    } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        setError("Failed to fetch prices");
-      }
+    } catch (err) {
+      console.log("Error fetching prices", err);
     } finally {
       setLoading(false);
     }
@@ -109,11 +102,7 @@ export default function App() {
     if (refreshRef.current) clearInterval(refreshRef.current);
     if (countdownRef.current) clearInterval(countdownRef.current);
 
-    setCountdown(AUTO_REFRESH);
-
-    countdownRef.current = setInterval(() => {
-      setCountdown((p) => (p <= 1 ? AUTO_REFRESH : p - 1));
-    }, 1000);
+    countdownRef.current = setInterval(() => {}, 1000);
 
     refreshRef.current = setInterval(() => {
       fetchPrices(q);
@@ -135,12 +124,6 @@ export default function App() {
     startAutoRefresh(query);
   };
 
-  const handleSuggestion = (s: string) => {
-    setQuery(s);
-    fetchPrices(s);
-    startAutoRefresh(s);
-  };
-
   /* ---------------- CLEAR HISTORY ---------------- */
   const clearHistory = () => {
     setHistory([]);
@@ -152,15 +135,7 @@ export default function App() {
     if (!history.length) return;
 
     const rows = [
-      [
-        "Product",
-        "Time",
-        "Amazon",
-        "Flipkart",
-        "Blinkit",
-        "Zepto",
-        "Cheapest",
-      ],
+      ["Product", "Time", "Amazon", "Flipkart", "Blinkit", "Zepto", "Cheapest"],
       ...history.map((h) => [
         h.query,
         new Date(h.time).toLocaleString(),
@@ -190,12 +165,12 @@ export default function App() {
     <div className="min-h-screen bg-[#080c14] text-white">
       <div className="relative z-10 max-w-2xl mx-auto px-4 py-12">
 
-        {/* HEADER (UNCHANGED) */}
+        {/* HEADER (UNCHANGED UI) */}
         <h1 className="text-5xl font-black mb-2">
           Price Compare
         </h1>
 
-        {/* SEARCH (UNCHANGED) */}
+        {/* SEARCH */}
         <div className="flex gap-3 mb-4">
           <input
             value={query}
@@ -238,7 +213,7 @@ export default function App() {
           </div>
         )}
 
-        {/* HISTORY + DOWNLOAD (NEW BUT SAME STYLE) */}
+        {/* HISTORY + DOWNLOAD */}
         {history.length > 0 && (
           <div className="mt-8">
 
